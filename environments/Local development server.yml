@@ -1,0 +1,4 @@
+name: Local development server
+variables:
+  - name: base-url
+    value: http://localhost:6666

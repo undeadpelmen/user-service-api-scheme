@@ -1,0 +1,124 @@
+info:
+  name: List all users
+  type: http
+  seq: 1
+  tags:
+    - Users
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users"
+  params:
+    - name: page
+      value: "1"
+      type: query
+      description: Page number
+    - name: limit
+      value: "20"
+      type: query
+      description: Number of users per page
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Paginated list of users
+    request:
+      url: "{{baseUrl}}/users"
+      method: GET
+      params:
+        - name: page
+          value: "1"
+          type: query
+          description: Page number
+        - name: limit
+          value: "20"
+          type: query
+          description: Number of users per page
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": [
+              {
+                "id": "550e8400-e29b-41d4-a716-446655440000",
+                "name": "john_doe",
+                "role": "user"
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "limit": 20,
+              "total": 100,
+              "total_pages": 5
+            }
+          }
+  - name: 401 Response
+    description: Unauthorized - invalid or missing token
+    request:
+      url: "{{baseUrl}}/users"
+      method: GET
+      params:
+        - name: page
+          value: "1"
+          type: query
+          description: Page number
+        - name: limit
+          value: "20"
+          type: query
+          description: Number of users per page
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+  - name: 403 Response
+    description: Forbidden - admin role required
+    request:
+      url: "{{baseUrl}}/users"
+      method: GET
+      params:
+        - name: page
+          value: "1"
+          type: query
+          description: Page number
+        - name: limit
+          value: "20"
+          type: query
+          description: Number of users per page
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+
+docs: Returns a paginated list of all users (admin only)

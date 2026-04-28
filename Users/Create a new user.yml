@@ -1,0 +1,110 @@
+info:
+  name: Create a new user
+  type: http
+  seq: 2
+  tags:
+    - Users
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "",
+        "password": "",
+        "role": "user"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 201 Response
+    description: User created
+    request:
+      url: "{{baseUrl}}/users"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "password": "",
+            "role": "user"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "name": "john_doe",
+            "role": "user"
+          }
+  - name: 401 Response
+    description: Unauthorized - invalid or missing token
+    request:
+      url: "{{baseUrl}}/users"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "password": "",
+            "role": "user"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+  - name: 403 Response
+    description: Forbidden - admin role required
+    request:
+      url: "{{baseUrl}}/users"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "password": "",
+            "role": "user"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+
+docs: Creates a new user with specified role (admin only)

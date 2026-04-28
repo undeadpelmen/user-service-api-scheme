@@ -1,0 +1,60 @@
+info:
+  name: Authorize user
+  type: http
+  seq: 3
+  tags:
+    - Auth
+
+http:
+  method: GET
+  url: "{{baseUrl}}/authorize"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Authorization successful
+    request:
+      url: "{{baseUrl}}/authorize"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "name": "john_doe",
+            "role": "user"
+          }
+  - name: 401 Response
+    description: Invalid or expired token
+    request:
+      url: "{{baseUrl}}/authorize"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+
+docs: Validates JWT token and returns user info

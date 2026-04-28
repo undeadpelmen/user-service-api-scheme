@@ -1,0 +1,79 @@
+info:
+  name: Login user
+  type: http
+  seq: 2
+  tags:
+    - Auth
+
+http:
+  method: POST
+  url: "{{baseUrl}}/login"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "john_doe",
+        "password": "securePassword123"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Login successful
+    request:
+      url: "{{baseUrl}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "john_doe",
+            "password": "securePassword123"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "token_type": "Bearer",
+            "expires_in": 3600
+          }
+  - name: 401 Response
+    description: Invalid credentials
+    request:
+      url: "{{baseUrl}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "john_doe",
+            "password": "securePassword123"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+
+docs: Authenticates user and returns JWT token

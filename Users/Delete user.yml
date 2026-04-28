@@ -1,0 +1,108 @@
+info:
+  name: Delete user
+  type: http
+  seq: 5
+  tags:
+    - Users
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/users/:id"
+  params:
+    - name: id
+      value: ""
+      type: path
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 204 Response
+    description: User deleted
+    request:
+      url: "{{baseUrl}}/users/:id"
+      method: DELETE
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: Unauthorized - invalid or missing token
+    request:
+      url: "{{baseUrl}}/users/:id"
+      method: DELETE
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+  - name: 403 Response
+    description: Forbidden - admin role required
+    request:
+      url: "{{baseUrl}}/users/:id"
+      method: DELETE
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+  - name: 404 Response
+    description: User not found
+    request:
+      url: "{{baseUrl}}/users/:id"
+      method: DELETE
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "timestamp": "2024-01-15T10:30:00Z",
+            "error": "User not found"
+          }
+
+docs: Deletes a user by UUID (admin only)
